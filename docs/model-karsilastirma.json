@@ -1,0 +1,25 @@
+[
+ {
+  "model": "sonnet",
+  "first": 8,
+  "retried": 2,
+  "failed": 0,
+  "problems": [
+   "modelden geçerli cevap alınamadı (JSONDecodeError)",
+   "modelden geçerli cevap alınamadı (JSONDecodeError)"
+  ],
+  "seconds": 6.819740320788696,
+  "samples": [
+   "Mevduat faizi %43,44'ten %44,44'e çıkınca yıllık net faiz geliri 0,41 milyar TL azalır, çünkü gelen ek paranın marjinal maliyeti gecelik fonlamadan pahalı. Karar veren net faiz marjındaki -0,47 puanlık düşüşe dikkat etmeli; hacimdeki %2,00'lık esneklik varsayıma dayanır.",
+   "Mevduat faizi %43,44'ten %41,44'e inerken yıllık net faiz geliri 0,80 milyar TL artar, çünkü vazgeçilen hacmin marjinal maliyeti %79,64 ile gecelik fonlamadan (%47,66) daha pahalıdır. Hacim 25,11 milyar TL'den 22,60 milyar TL'ye gerilerken net faiz marjı 1,28 puan değişir. Karar veren, %5,00'lik hacim esnekliğinin bir varsayım olduğunu ve gerçek hacim tepkisinin farklı çıkabileceğini dikkate almalı.",
+   "Mevduat faizi %44,04'ten %45,04'e yükselirken yıllık net faiz geliri 0,67 milyar TL azalır, çünkü hacimdeki artışın marjinal maliyeti (%122,03 yıllık bileşik) gecelik fonlamadan (%47,66 yıllık bileşik) pahalıdır. Karar veren, %2,00'lik hacim esnekliğinin bir varsayım olduğuna dikkat etmeli; gerçekleşen hacim artışı farklı olursa sonuç değişir.",
+   "Mevduat faizi %44,04'ten %43,04'e düşerken hacim 44,78 milyar TL'den 40,30 milyar TL'ye gerilediği varsayımıyla yıllık net faiz geliri 0,74 milyar TL artar, çünkü vazgeçilen paranın marjinal maliyeti (%64,20) gecelik fonlamadan (%47,66) pahalıdır. Hacim esnekliği (1 puan için %10,00) bir varsayımdır, gerçekleşen hacim kaybı farklı olursa sonuç değişir. Karar veren, 30 günlük likidite karşılama oranının %54,92'den %48,48'e düşmesini mutlaka dikkate almalı.",
+   "Mevduat faizi %44,04'ten %44,29'a yükselince, hacim 44,78 milyar TL'de sabit kalsa da yalnızca ödenen faiz artışı nedeniyle yıllık net faiz geliri 0,15 milyar TL azalır ve net faiz marjı 0,14 puan düşer. Karar veren, %0,00 varsayılan hacim esnekliğinin gerçekte sapabileceğini ve bu durumda sonucun değişebileceğini dikkate almalı. TLREF %38,99 ve bileşik oranlar referans niteliğindedir.",
+   "Mevduat faizi %44,04'ten %47,04'e yükselirken yıllık net faiz geliri 5,25 milyar TL azalır, çünkü gelen ek paranın marjinal maliyeti (%60,67) gecelik fonlamadan (%47,66) pahalıdır. Hacim 44,78 milyar TL'den 85,07 milyar TL'ye çıksa da bu artış %30,00'luk varsayımsal bir esnekliğe dayanır. Karar veren, net faiz marjındaki 9,62 puanlık düşüşü ve hacim esnekliğinin gerçekleşmeyebilecek bir varsayım olduğunu göz önünde bulundurmalı.",
+   "Mevduat faizi %42,89'dan %43,39'a çıkarken yıllık net faiz geliri 0,06 milyar TL azalır, çünkü gelen ek paranın marjinal maliyeti (%56,30) gecelik fonlamadan (%47,66) pahalıdır. Hacim 9,81 milyar TL'den 10,55 milyar TL'ye yükselse de bu artış %15,00 varsayımına dayanan bir hacim esnekliğidir, gerçekleşmeyebilir. Karar verici net faiz marjındaki -0,21 puanlık düşüşe ve varsayımın kırılganlığına dikkat etmelidir.",
+   "Mevduat faizi %42,89'dan %41,39'a düşerken hacim 9,81 milyar TL'den 9,37 milyar TL'ye geriliyor ve yıllık net faiz geliri 0,17 milyar TL artıyor; neden hacim değil, vazgeçilen paranın marjinal maliyetinin gecelik fonlamadan (%86,21 bileşik) pahalı olması. Karar veren, %3,00 hacim esnekliğinin bir varsayım olduğunu ve gerçekleşmenin sapabileceğini dikkate almalı. Ayrıca net faiz marjı 0,25 puan değişirken likidite karşılama oranının %54,92'den %54,23'e düşmesi izlenmeli.",
+   "Mevduat faizi %37,74'ten %39,74'e yükselirken yıllık net faiz geliri 0,08 milyar TL artar, çünkü hacim değişiminin marjinal maliyeti (%43,74) gecelik fonlamanın yıllık bileşiğinden (%47,66) daha ucuz. Net faiz marjı -0,34 puan geriler ve hacim 4,04 milyar TL'den 6,06 milyar TL'ye çıkar. Karar veren, %25,00'lik hacim esnekliğinin bir varsayım olduğunu ve gerçekleşen hacmin bundan sapabileceğini göz önünde bulundurmalı.",
+   "Mevduat faizi %37,74'ten %34,74'e düşse de yıllık net faiz geliri 0,19 milyar TL azalır; çünkü vazgeçilen hacmin marjinal maliyeti (%39,74) gecelik fonlamadan (%47,66) ucuz kalıyor. Hacim 4,04 milyar TL'den 1,62 milyar TL'ye gerilerken %20,00'lik hacim esnekliği yalnızca bir varsayımdır. Karar veren net faiz marjındaki 0,34 puanlık artışı hacim kaybına karşı tartmalı, likidite karşılama oranının %50,93'e gerilediğini de göz önünde bulundurmalı."
+  ]
+ }
+]
