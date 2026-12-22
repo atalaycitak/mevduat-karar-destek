@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mevduat fiyatlama karar destek</title>
+<style>
+:root{color-scheme:light;--page:#f6f6f4;--surface:#fff;--ink:#191919;--ink2:#666;--line:#e3e3e0;--s1:#257de0;--s2:#f47230;--good:#0aac23;--bad:#dc3c3d}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#111;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--line:#333;--s1:#338ced;--s2:#e76624}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 2px}
+.sub{color:var(--ink2);font-size:13px;margin:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
+.controls{display:grid;grid-template-columns:1fr 1.3fr 1.3fr;gap:24px;margin:20px 0 14px}
+label{display:block;font-size:13px;color:var(--ink2)}label b{color:var(--ink);font-variant-numeric:tabular-nums}
+select,input[type=range]{width:100%;margin-top:8px;accent-color:var(--s1)}
+select,button,textarea{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:7px 10px}
+button{cursor:pointer}button:hover{border-color:var(--ink2)}button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.verdict{font-size:20px;line-height:1.4;margin:0 0 14px;text-wrap:balance}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;border-top:1px solid var(--line);padding-top:14px}
+.tile .v{font-size:24px;font-weight:600}.tile .n{font-size:12.5px;color:var(--ink2)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:var(--ink2);font-size:12px}svg text.strong{fill:var(--ink);font-weight:600}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--ink2);margin:8px 0}.legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}
+.plot{position:relative}.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:12.5px;white-space:nowrap;box-shadow:0 3px 12px #0002;display:none;z-index:2}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--ink2);text-align:right}td{text-align:right}th:first-child,td:first-child{text-align:left}
+th,td{padding:6px 0 6px 12px;border-top:1px solid var(--line)}th:first-child,td:first-child{padding-left:0}thead th{border:0}
+tfoot td{font-weight:600}
+details{margin-top:10px;font-size:13px}summary{cursor:pointer;color:var(--ink2)}.scroll{max-height:220px;overflow:auto}
+textarea{width:100%;min-height:110px;margin:10px 0;line-height:1.5;resize:vertical}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.status{font-weight:600}.status::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--c,var(--ink2))}
+ul{margin:8px 0 0;padding-left:18px;font-size:13.5px}
+.note{font-size:13px;color:var(--ink2);margin-top:14px}
+@media(max-width:760px){.controls,.grid{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body><main>
+<h1>Mevduat fiyatlama karar destek</h1>
+<p class="sub" id="asof">Veri yükleniyor…</p>
+<p class="sub" id="load"></p>
+
+<section class="card controls" aria-label="Senaryo">
+  <label>Vade<select id="bucket"></select></label>
+  <label>Faiz değişikliği: <b id="changeV"></b><input id="change" type="range" min="-3" max="3" step="0.25" value="1"></label>
+  <label>1 puan artış hacmi ne kadar büyütür (varsayım): <b id="elV"></b><input id="el" type="range" min="0" max="30" step="1" value="2"></label>
+</section>
+
+<section class="card" aria-live="polite">
+  <p class="verdict" id="verdict"></p>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<div class="grid">
+  <section class="card"><h2>Mevduat faizi ve gecelik faiz</h2><p class="sub" id="histSub"></p>
+    <div class="legend"><span><i style="background:var(--s1)"></i>Mevduat</span><span><i style="background:var(--s2)"></i>TLREF, haftalık ortalama</span></div>
+    <div class="plot" id="hist"></div>
+    <details><summary>Tablo olarak göster</summary><div class="scroll" id="histT"></div></details></section>
+  <section class="card"><h2>Hangi faiz değişikliği ne kazandırır?</h2><p class="sub">Yıllık net faiz geliri değişimi, milyar TL</p>
+    <div class="legend">&nbsp;</div>
+    <div class="plot" id="curve"></div>
+    <details><summary>Tablo olarak göster</summary><div class="scroll" id="curveT"></div></details></section>
+</div>
+
+<div class="grid">
+  <section class="card"><h2>Vade uyumsuzluğu</h2><p class="sub">Piyasa faizi 1 puan artarsa 12 aylık net faiz gelirine etkisi</p><div id="gap"></div></section>
+  <section class="card"><h2>Gecelik faiz mevduata ne kadar yansıyor?</h2><p class="sub">Son 104 hafta, 4 haftalık değişimler</p><div id="beta"></div>
+    <p class="note">Yansıma 1 ise gecelik faizdeki 1 puanlık değişim mevduata aynen geçiyor. Açıklama gücü düşük olan vadelerde bu sayıya güvenme.</p></section>
+</div>
+
+<section class="card"><h2>Yapay zeka yorumu</h2>
+  <p class="sub">Model hesap yapmaz. Metindeki her sayı hesaplanan verilerle eşleşmeli, yön de doğru olmalı; yoksa yorum gösterilmez.</p>
+  <textarea id="text" aria-label="Yorum metni" placeholder="Yorum yazdır, sonra bir sayıyı değiştirip denetimi dene."></textarea>
+  <div class="row"><button id="write">Yorum yazdır</button><button id="check" disabled>Metni denetle</button><span id="state" role="status"></span></div>
+  <ul id="audit"></ul>
+</section>
+
+<p class="note"><b>Sınırlar.</b> Faizler ve vade dağılımı TCMB EVDS verisidir. Banka bilançosu örnektir, gerçek bir bankaya ait değildir. Likidite oranı basit bir ölçüdür, yasal oran değildir. Model zorunlu karşılıkları, kredi zararlarını ve giderleri içermez; tek başına karar vermek için kullanılamaz.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id), nf=(v,d=2)=>v.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg=(v,d=2)=>(v>0?'+':v<0?'−':'')+nf(Math.abs(v),d), day=s=>s.split('-').reverse().join('.');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let labels={}, claimed='artar', turn=0;
+const q=()=>({bucket:$('bucket').value,change:+$('change').value,elasticity:+$('el').value});
+async function call(url,body){const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});const j=await r.json();if(!r.ok)throw Error(typeof j.detail==='string'?j.detail:'İstek kabul edilmedi');return j}
+const table=(head,rows,foot)=>`<table><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>${foot?`<tfoot><tr>${foot.map(c=>`<td>${c}</td>`).join('')}</tr></tfoot>`:''}</table>`;
+function ticks(lo,hi,n=5){const raw=(hi-lo)/n||1,p=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw);const a=[];for(let v=Math.ceil(lo/st-1e-9)*st;v<=hi+1e-9;v+=st)a.push(+v.toFixed(6));return a}
+
+// One line chart for both uses. Hover shows the nearest point; the table below carries every value.
+function chart(el,o){
+  const W=480,H=230,L=44,R=o.right||16,T=12,B=28,n=o.x.length,all=o.series.flatMap(s=>s.v).concat(o.zero?[0]:[]);
+  let lo=Math.min(...all),hi=Math.max(...all);const pad=(hi-lo||1)*.08;lo-=pad;hi+=pad;
+  const X=i=>L+(W-L-R)*i/(n-1),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo)),yt=ticks(lo,hi);const dec=yt.length>1&&yt[1]-yt[0]<.1?2:yt.length>1&&yt[1]-yt[0]<1?1:0;
+  let s=yt.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${nf(v,dec).replace('-','−')}</text>`).join('');
+  if(o.zero)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink2)"/>`;
+  s+=o.xt.map(([i,t])=>`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${t}</text>`).join('');
+  s+=o.series.map(r=>`<polyline fill="none" stroke="${r.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${r.v.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`).join('');
+  s+=o.marks.map(([k,i,t])=>{const v=o.series[k].v[i];return `<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="${o.series[k].c}" stroke="var(--surface)" stroke-width="2"/><text class="strong" x="${X(i)+(o.right?9:0)}" y="${Y(v)+(o.right?4:-11)}" text-anchor="${o.right?'start':i<3?'start':i>n-4?'end':'middle'}">${t}</text>`}).join('');
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.alt)}">${s}<line class="x" y1="${T}" y2="${H-B}" stroke="var(--ink2)" visibility="hidden"/></svg><div class="tip"></div>`;
+  const svg=el.firstChild,tip=el.lastChild,cross=svg.querySelector('.x');
+  svg.onpointermove=e=>{const b=svg.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round(((e.clientX-b.left)/b.width*W-L)/(W-L-R)*(n-1))));cross.setAttribute('x1',X(i));cross.setAttribute('x2',X(i));cross.setAttribute('visibility','visible');tip.innerHTML=o.tip(i);tip.style.display='block';const px=X(i)/W*b.width;tip.style.left=(px>b.width/2?px-tip.offsetWidth-10:px+10)+'px';tip.style.top='8px'};
+  svg.onpointerleave=()=>{tip.style.display='none';cross.setAttribute('visibility','hidden')};
+}
+async function history(){
+  const b=$('bucket').value,h=await call('/api/history?bucket='+encodeURIComponent(b)),n=h.length,last=h[n-1],d=h.map(r=>r.deposit_rate),o=h.map(r=>r.overnight_rate);
+  $('histSub').textContent=`${labels[b]} vadeli TL mevduat, yıllık basit faiz, %`;
+  const all=d.concat(o),near=Math.abs(d[n-1]-o[n-1])<(Math.max(...all)-Math.min(...all))*.1;
+  $('histSub').textContent+=`. Son hafta: mevduat ${nf(d[n-1])}, TLREF ${nf(o[n-1])}`;
+  const step=Math.floor((n-1)/3),xt=[0,step,2*step].map(i=>[i,day(h[i].day).slice(3)]);
+  chart($('hist'),{x:h,right:46,xt,alt:'Mevduat faizi ve gecelik faiz, haftalık',series:[{v:d,c:'var(--s1)'},{v:o,c:'var(--s2)'}],marks:near?[[0,n-1,''],[1,n-1,'']]:[[0,n-1,nf(d[n-1],1)],[1,n-1,nf(o[n-1],1)]],tip:i=>`${day(h[i].day)}<br>Mevduat <b>%${nf(d[i])}</b><br>TLREF <b>%${nf(o[i])}</b>`});
+  $('histT').innerHTML=table(['Hafta','Mevduat %','TLREF %','Fark'],[...h].reverse().map(r=>[day(r.day),nf(r.deposit_rate),nf(r.overnight_rate),sg(r.spread)]));
+}
+async function scenario(){
+  const me=++turn,p=q();$('changeV').textContent=sg(p.change)+' puan';$('elV').textContent='%'+nf(p.elasticity,0);
+  const {result:r,curve:c}=await call('/api/scenario',p);if(me!==turn)return;
+  const d=r.nii_change,flat=Math.abs(d)<.005;
+  $('verdict').textContent=p.change===0?'Faizi değiştirmiyorsun. Kaydırıcıyı oynatarak bir senaryo kur.':
+    `${labels[p.bucket]} vadede faizi ${nf(Math.abs(p.change))} puan ${p.change>0?'artırmak':'düşürmek'}, yıllık net faiz gelirini ${flat?'neredeyse değiştirmiyor':`${nf(Math.abs(d))} milyar TL ${d>0?'artırıyor':'azaltıyor'}`}.`;
+  const cost=r.marginal_cost;
+  $('tiles').innerHTML=[
+    ['Yeni faiz','%'+nf(r.new_rate),`yıllık bileşik %${nf(r.new_effective)}`],
+    [p.change<0?'Vazgeçilen paranın maliyeti':'Ek paranın gerçek maliyeti',cost===null?'—':'%'+nf(cost,1),`gecelik fonlama yıllık bileşik %${nf(r.overnight_effective,1)}`],
+    ['Bu vadedeki hacim',nf(r.new_volume,1)+' mlr TL',`önce ${nf(r.old_volume,1)}`],
+    ['Kredi / mevduat','%'+nf(r.ldr_after,1),`önce %${nf(r.ldr_before,1)}`],
+    ['30 günlük likidite karşılama','%'+nf(r.liquidity_after,1),`önce %${nf(r.liquidity_before,1)}`]
+  ].map(([a,b,n])=>`<div class="tile"><div class="n">${a}</div><div class="v">${b}</div><div class="n">${n}</div></div>`).join('');
+  const i=c.findIndex(x=>x.change===p.change),v=c.map(x=>x.nii_change);
+  chart($('curve'),{x:c,zero:true,xt:[0,4,8,12,16,20,24].map(k=>[k,sg(c[k].change,0)]),alt:'Faiz değişikliğine göre net faiz geliri değişimi',series:[{v,c:'var(--s1)'}],marks:[[0,i,sg(v[i])]],tip:k=>`${sg(c[k].change)} puan<br><b>${sg(v[k])}</b> milyar TL`});
+  $('curveT').innerHTML=table(['Faiz değişikliği, puan','Net faiz geliri, milyar TL'],c.map(x=>[sg(x.change),sg(x.nii_change)]));
+}
+function show(a,head,color,extra=[]){$('state').innerHTML=`<span class="status" style="--c:${color}">${esc(head)}</span>`;
+  $('audit').innerHTML=[...extra,...a.problems,...a.numbers.filter(n=>n.source).map(n=>`${n.number} → ${n.source}`)].map(t=>`<li>${esc(t)}</li>`).join('')}
+$('write').onclick=async()=>{const b=$('write');b.disabled=true;$('state').textContent='Yazılıyor ve denetleniyor…';$('audit').innerHTML='';
+  try{const r=await call('/api/commentary',q());$('text').value=r.text;claimed=r.direction;$('check').disabled=false;
+    show(r.audit,r.source==='model'?'Denetimden geçti':'Hazır şablon kullanıldı','var(--good)',r.rejected.map(x=>'Reddedilen deneme: '+x.problems.join('; ')))}
+  catch(e){$('state').textContent=e.message}b.disabled=false};
+$('check').onclick=async()=>{try{const a=await call('/api/audit',{...q(),text:$('text').value,direction:claimed});show(a,a.ok?'Denetimden geçti':'Reddedildi',a.ok?'var(--good)':'var(--bad)')}catch(e){$('state').textContent=e.message}};
+function changed(){$('check').disabled=true;$('text').value='';$('state').textContent='';$('audit').innerHTML='';scenario().catch(fail)}
+const fail=e=>{$('asof').textContent=e.message};
+$('change').oninput=changed;$('el').oninput=changed;$('bucket').onchange=()=>{changed();history().catch(fail)};
+(async()=>{const m=await call('/api/market');labels=m.labels;
+  $('bucket').innerHTML=Object.entries(labels).map(([k,v])=>`<option value="${k}"${k==='3A'?' selected':''}>${v}</option>`).join('');
+  const f=k=>day(m.series.find(s=>s.kind===k).day);
+  $('asof').textContent=`Kaynak: TCMB EVDS. Mevduat ve kredi faizleri ${f('deposit_rate')}, gecelik faiz ${f('overnight')}. Banka bilançosu örnektir (${nf(m.bank.deposits,0)} milyar TL mevduat).`;
+  const bad=m.load.filter(r=>r.status!=='ok'),t=m.load.map(r=>r.run_at).sort().pop();
+  $('load').textContent=`Son kontrol ${day(t.slice(0,10))} ${t.slice(11,16)}. `+(bad.length?`Alınmayan veri: ${bad.map(r=>`${r.name} (${r.messages[0]})`).join(', ')}. Eski değerler kullanılıyor.`:`${m.load.length} kaynağın hepsi doğrulamadan geçti.`);
+  $('gap').innerHTML=table(['Kalem','Yeniden fiyatlanma','Tutar, mlr TL','Etki, mlr TL'],m.gap.rows.map(r=>[esc(r.name),r.days+' gün',nf(r.amount,1).replace('-','−'),sg(r.effect)]),['Toplam','','',sg(m.gap.total)]);
+  $('beta').innerHTML=table(['Vade','Yansıma','Açıklama gücü'],Object.keys(labels).map(k=>m.pass_through.find(r=>r.bucket===k)).filter(Boolean).map(r=>[labels[r.bucket],nf(r.beta),'%'+nf(r.r2*100,0)]));
+  await Promise.all([scenario(),history()])})().catch(fail);
+</script></body></html>
